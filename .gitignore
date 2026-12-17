@@ -1,0 +1,7 @@
+# локальные конфиги и секреты не коммитить
+opencode.json
+opencode.jsonc
+*.secret
+*.key
+*.pem
+.env
