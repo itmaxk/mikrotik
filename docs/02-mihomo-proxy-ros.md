@@ -44,7 +44,12 @@
 
 | Ключ | Значение / описание |
 |---|---|
-| `GROUP` | `YouTube,Telegram,Discord,META,SuperCell,AI,Twitch,Apple` |
+| `GROUP` | `YouTube,Telegram,Discord,META,SuperCell,AI,Twitch,Apple,VPN` |
+| `VPN_TYPE` | `fallback` — автоматический выбор первого живого узла очереди |
+| `VPN_USE` | `SUB_LINK1` — использовать узлы подписки |
+| `VPN_FILTER` | regex-очередь узлов через обратный апостроф (`` ` ``); имена узлов не публикуются, см. [09-vpn-failover.md](09-vpn-failover.md) |
+| `AI_PROXIES`, `TELEGRAM_PROXIES`, `DISCORD_PROXIES`, `META_PROXIES`, `SUPERCELL_PROXIES`, `TWITCH_PROXIES`, `APPLE_PROXIES`, `GLOBAL_PROXIES` | `VPN` — группа `VPN` первым вариантом в селекторе |
+| `*_DEFAULT_SELECTED` | `VPN` — выбор по умолчанию, если в `cache.db` ещё нет сохранённого выбора |
 | `AI_AS` | `AS399358,AS60808` |
 | `AI_GEOSITE` | `category-ai-!cn,openai,google-gemini,anthropic` |
 | `AI_IPCIDR` | `216.73.216.0/22` |
@@ -80,6 +85,17 @@
 
 Первый запуск установщика также настраивает `/mihomo/proxies` с провайдерами подписки;
 содержимое подписки и узлы — персональные данные, не публикуются.
+
+## Failover VPN по своей очереди
+
+Группа `VPN` типа `fallback` использует только `SUB_LINK1` и заданный в `VPN_FILTER`
+порядок узлов. `fallback` выбирает первый живой узел из этого порядка, а последний
+шаблон `.*` добавляет остальные узлы подписки как резерв. Группы `AI`, `Telegram`,
+`Discord`, `META`, `SuperCell`, `Twitch`, `Apple` и `GLOBAL` содержат `VPN` первым
+вариантом и переключены на него; `YouTube` остаётся на `BYEDPI`.
+
+Подробная инструкция, формат `VPN_FILTER`, проверка и откат:
+[docs/09-vpn-failover.md](09-vpn-failover.md).
 
 ## Встроенная веб-панель (порт 80)
 

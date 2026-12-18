@@ -2,7 +2,8 @@
 
 Публичная техническая документация по настройке домашнего роутера MikroTik L009UiGS-2HaxD:
 RouterOS, контейнеры `mihomo-proxy-ros` и `AdGuard Home`, DNS/DoH, автоматический failover DNS,
-блокировка рекламы и добавление сайтов в маршрутизацию через VPN.
+блокировка рекламы, добавление сайтов в маршрутизацию через VPN и автоматический failover VPN
+по собственной очереди узлов.
 
 > **Важно:** репозиторий очищен от персональных данных. Все внутренние адреса, учётные данные,
 > серийные номера, MAC-адреса, ссылки на личные подписки и индивидуальные домены заменены
@@ -63,6 +64,7 @@ RouterOS DNS (<ROUTER_LAN_IP>)
 - [docs/06-vpn-site-routing.md](docs/06-vpn-site-routing.md) — добавление сайтов через VPN вручную, через панель и через `/vpn`.
 - [docs/07-troubleshooting-gotchas.md](docs/07-troubleshooting-gotchas.md) — симптомы, причины и решения (грабли).
 - [docs/08-security-and-sanitization.md](docs/08-security-and-sanitization.md) — что исключено из репозитория и меры безопасности.
+- [docs/09-vpn-failover.md](docs/09-vpn-failover.md) — автоматический failover VPN по своей очереди (mihomo fallback).
 
 ## Файлы
 
@@ -81,3 +83,4 @@ RouterOS DNS (<ROUTER_LAN_IP>)
 6. Добавлен автоматический failover DNS при недоступности AdGuard Home.
 7. Исправлена проблема Safe Browsing в AdGuard Home, ломавшая DNS.
 8. Добавлено добавление сайтов через VPN: вручную, через веб-панель mihomo-proxy-ros и через скилл `/vpn`.
+9. Настроен автоматический failover VPN: группа `VPN` типа `fallback` с собственной очередью узлов подписки; сервисные группы и `GLOBAL` переключены на неё.
