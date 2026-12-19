@@ -46,10 +46,13 @@
 |---|---|
 | `GROUP` | `YouTube,Telegram,Discord,META,SuperCell,AI,Twitch,Apple,VPN` |
 | `VPN_TYPE` | `fallback` — автоматический выбор первого живого узла очереди |
-| `VPN_USE` | `SUB_LINK1` — использовать узлы подписки |
+| `VPN_USE` | `SUB_LINK1,SUB_LINK2` — провайдеры подписок в единой очереди |
 | `VPN_FILTER` | regex-очередь узлов через обратный апостроф (`` ` ``); имена узлов не публикуются, см. [09-vpn-failover.md](09-vpn-failover.md) |
 | `AI_PROXIES`, `TELEGRAM_PROXIES`, `DISCORD_PROXIES`, `META_PROXIES`, `SUPERCELL_PROXIES`, `TWITCH_PROXIES`, `APPLE_PROXIES`, `GLOBAL_PROXIES` | `VPN` — группа `VPN` первым вариантом в селекторе |
 | `*_DEFAULT_SELECTED` | `VPN` — выбор по умолчанию, если в `cache.db` ещё нет сохранённого выбора |
+| `YOUTUBE_PROXIES` | `VPN` — добавить группу `VPN` вариантом в селектор `YouTube` |
+| `YOUTUBE_USE` | `BYEDPI` — провайдер `BYEDPI` в группе `YouTube` |
+| `YOUTUBE_DEFAULT_SELECTED` | `BYEDPI` — `YouTube` по умолчанию использует `BYEDPI` |
 | `AI_AS` | `AS399358,AS60808` |
 | `AI_GEOSITE` | `category-ai-!cn,openai,google-gemini,anthropic` |
 | `AI_IPCIDR` | `216.73.216.0/22` |
@@ -81,6 +84,10 @@
 | `SNIFFER_SKIP_DST_ADDRESS` | список исключений сниффера (`rule-set:...`, CIDR) |
 | `LINK0`/`LINK1` | пусто / не используется |
 | `SUB_LINK1` | **`<REDACTED>`** — персональная ссылка на подписку, в репозиторий не включена |
+| `SUB_LINK2` | **`<REDACTED>`** — вторая подписка, в репозиторий не включена |
+| `SUB_LINK2_HEADERS` | заголовки запроса второй подписки, значения не публикуются |
+| `SUB_LINK2_EXCLUDE_FILTER` | regex для исключения служебных псевдо-узлов второй подписки |
+| `SUB_LINK2_OVERRIDE_EXPR` | очистка имён узлов второй подписки от метаданных |
 | `HOSTNAME` | фактическое имя хоста в документацию не включено |
 
 Первый запуск установщика также настраивает `/mihomo/proxies` с провайдерами подписки;
@@ -88,11 +95,16 @@
 
 ## Failover VPN по своей очереди
 
-Группа `VPN` типа `fallback` использует только `SUB_LINK1` и заданный в `VPN_FILTER`
-порядок узлов. `fallback` выбирает первый живой узел из этого порядка, а последний
-шаблон `.*` добавляет остальные узлы подписки как резерв. Группы `AI`, `Telegram`,
-`Discord`, `META`, `SuperCell`, `Twitch`, `Apple` и `GLOBAL` содержат `VPN` первым
-вариантом и переключены на него; `YouTube` остаётся на `BYEDPI`.
+Группа `VPN` типа `fallback` использует провайдеры `SUB_LINK1` и `SUB_LINK2`
+в единой очереди и заданный в `VPN_FILTER` порядок узлов. `fallback` выбирает
+первый живой узел из этого порядка; обычные узлы добавляются catch-all
+шаблоном, а узлы «Обход» оставлены в конце. Группы `AI`, `Telegram`,
+`Discord`, `META`, `SuperCell`, `Twitch`, `Apple` и `GLOBAL` содержат `VPN`
+первым вариантом и переключены на него.
+
+`YouTube` остаётся `Selector` с вариантами `VPN` и `BYEDPI`; по умолчанию
+выбран `BYEDPI`. Если `BYEDPI` работает медленно, `YouTube` можно вручную
+переключить на `VPN` в WebUI или через API.
 
 Подробная инструкция, формат `VPN_FILTER`, проверка и откат:
 [docs/09-vpn-failover.md](09-vpn-failover.md).

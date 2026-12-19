@@ -39,6 +39,10 @@ RULES1=AND,((NETWORK,udp),(DST-PORT,443)),REJECT
 RULE_SET2_BASE64=<сгенерированный rule-set META_ruleset; значение не включено>
 SNIFFER_SKIP_DST_ADDRESS=<исключения сниффера из установщика>
 SUB_LINK1=<REDACTED: персональная ссылка на подписку>
+SUB_LINK2=<REDACTED: вторая персональная ссылка на подписку>
+SUB_LINK2_EXCLUDE_FILTER=<regex исключения служебных псевдо-узлов>
+SUB_LINK2_HEADERS=<заголовки запроса подписки; значения не публикуются>
+SUB_LINK2_OVERRIDE_EXPR=.name |= sub("[?]<метаданные>=.*$", "")
 SUPERCELL_DEFAULT_SELECTED=VPN
 SUPERCELL_GEOSITE=supercell
 SUPERCELL_PROXIES=VPN
@@ -53,14 +57,22 @@ TWITCH_GEOSITE=twitch
 TWITCH_PROXIES=VPN
 VPN_FILTER=^<узел-1>$`^<узел-2>$`.*
 VPN_TYPE=fallback
-VPN_USE=SUB_LINK1
+VPN_USE=SUB_LINK1,SUB_LINK2
+YOUTUBE_DEFAULT_SELECTED=BYEDPI
 YOUTUBE_GEOSITE=youtube
+YOUTUBE_PROXIES=VPN
+YOUTUBE_USE=BYEDPI
 ```
 
-`VPN_FILTER` содержит очередь узлов подписки: шаблоны разделены обратным апострофом,
-порядок шаблонов = приоритет, последний `.*` — все остальные узлы. Реальные имена
-узлов в публичный пример не включены; формат и проверка описаны в
+`VPN_FILTER` содержит очередь узлов подписок: шаблоны разделены обратным апострофом,
+порядок шаблонов = приоритет, последний catch-all добавляет остальные обычные узлы.
+Реальные имена узлов в публичный пример не включены; формат и проверка описаны в
 [docs/09-vpn-failover.md](../docs/09-vpn-failover.md).
+
+`YouTube` по умолчанию использует `BYEDPI`, а группа `VPN` добавлена в его селектор
+для ручного переключения при медленной работе `BYEDPI`. `BYEDPI` — это провайдер
+(узел `BYEDPI`), поэтому он задаётся через `YOUTUBE_USE=BYEDPI`, а не через
+`YOUTUBE_PROXIES`.
 
 Команды управления (шаблон):
 

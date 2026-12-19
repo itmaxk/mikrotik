@@ -132,8 +132,18 @@ VPN_FILTER=^<узел-1>$`^<узел-2>$`^<узел-3>$`.*
 | `TWITCH_PROXIES` / `TWITCH_DEFAULT_SELECTED` | `VPN` | то же для Twitch |
 | `APPLE_PROXIES` / `APPLE_DEFAULT_SELECTED` | `VPN` | то же для Apple |
 | `GLOBAL_PROXIES` / `GLOBAL_DEFAULT_SELECTED` | `VPN` | то же для `GLOBAL` |
+| `YOUTUBE_PROXIES` | `VPN` | добавить группу `VPN` вариантом в `YouTube` |
+| `YOUTUBE_USE` | `BYEDPI` | оставить в `YouTube` только провайдер `BYEDPI` |
+| `YOUTUBE_DEFAULT_SELECTED` | `BYEDPI` | выбор по умолчанию для `YouTube` |
 
-`YouTube` в этой схеме не участвует и остаётся на `BYEDPI` (обход DPI без VPN).
+`YouTube` остаётся на `BYEDPI` (обход DPI без VPN), но в его списке вариантов
+есть группа `VPN`: при медленной работе `BYEDPI` можно вручную переключить
+`YouTube` на `VPN` и вернуться обратно.
+
+> `BYEDPI` — это узел провайдера (`BYEDPI`), а не top-level proxy. Поэтому он
+> задаётся через `<GROUP>_USE=BYEDPI`, а не через `<GROUP>_PROXIES=BYEDPI`.
+> Ссылка на несуществующий top-level proxy в `proxies:` приводит к ошибке
+> конфигурации mihomo и контейнер не запускается.
 
 ### Важно про формат `VPN_FILTER`
 
@@ -221,6 +231,11 @@ RouterOS в некоторых случаях не-ASCII символы могу
 
 /container/envs add list="MihomoProxyRoS" key="GLOBAL_PROXIES" value="VPN"
 /container/envs add list="MihomoProxyRoS" key="GLOBAL_DEFAULT_SELECTED" value="VPN"
+
+# YouTube: BYEDPI по умолчанию, VPN как ручной резерв
+/container/envs add list="MihomoProxyRoS" key="YOUTUBE_PROXIES" value="VPN"
+/container/envs add list="MihomoProxyRoS" key="YOUTUBE_USE" value="BYEDPI"
+/container/envs add list="MihomoProxyRoS" key="YOUTUBE_DEFAULT_SELECTED" value="BYEDPI"
 ```
 
 4. Перезапустить контейнер:
@@ -265,9 +280,10 @@ curl.exe -s http://<MIHOMO_VETH_CONTAINER_IP>:9090/proxies
 - `"fixed"` пустой, если узел не закреплён вручную.
 
 В `/proxies` у групп `AI`, `Telegram`, `Discord`, `META`, `SuperCell`, `Twitch`,
-`Apple`, `GLOBAL` поле `now` должно быть `VPN`. У `YouTube` остаётся `BYEDPI`.
-Количество правил в `/rules` не меняется: группа `VPN` не создаёт собственных
-правил, а только используется как цель существующих групп.
+`Apple`, `GLOBAL` поле `now` должно быть `VPN`. У `YouTube` поле `now` должно
+быть `BYEDPI`, а `all` — содержать `BYEDPI` и `VPN`. Количество правил в
+`/rules` не меняется: группа `VPN` не создаёт собственных правил, а только
+используется как цель существующих групп.
 
 Проверка списка узлов подписки и их доступности:
 
@@ -319,9 +335,25 @@ curl.exe -X PUT http://<MIHOMO_VETH_CONTAINER_IP>:9090/proxies/VPN `
   после нескольких неудачных попыток. Поэтому переключение не всегда мгновенное.
 - Если недоступны **все** узлы провайдеров из `VPN_USE`, fallback не сможет
   выбрать живой узел; автоматического перехода на `DIRECT` в этой схеме нет.
-- `YouTube` не переведён на `VPN`, потому что использует `BYEDPI`. Если нужно
-  отправить YouTube через VPN, добавьте `YOUTUBE_PROXIES=VPN` и выберите `VPN`
-  в группе `YouTube` (или переключите её вручную в WebUI).
+- `YouTube` по умолчанию использует `BYEDPI` (обход DPI без VPN), но группа
+  `YouTube` — `Selector` с вариантами `VPN` и `BYEDPI`. При медленной работе
+  `BYEDPI` переключите `YouTube` на `VPN` вручную (WebUI или API):
+
+```powershell
+# переключить YouTube на VPN
+curl.exe -s -o NUL -w "HTTP %{http_code}`n" -X PUT `
+  "http://<MIHOMO_VETH_CONTAINER_IP>:9090/proxies/YouTube" `
+  -H "Content-Type: application/json" -d '{"name":"VPN"}'
+
+# вернуть YouTube на BYEDPI
+curl.exe -s -o NUL -w "HTTP %{http_code}`n" -X PUT `
+  "http://<MIHOMO_VETH_CONTAINER_IP>:9090/proxies/YouTube" `
+  -H "Content-Type: application/json" -d '{"name":"BYEDPI"}'
+```
+
+  Автоматического переключения по скорости между `BYEDPI` и `VPN` нет:
+  `BYEDPI` локальный и отвечает на health-check, даже когда YouTube через него
+  работает медленно, поэтому выбор остаётся ручным.
 - Группы остаются `Selector`: можно вручную выбрать конкретный узел вместо `VPN`,
   но тогда автоматический failover для этой группы работать не будет, пока снова
   не выбран `VPN`.
